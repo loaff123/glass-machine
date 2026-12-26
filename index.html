@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><meta name="version" content="GM16.1.1"><title>Glass Machine · Selene 01</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#0c1016;color:#edf1f6;font:15px/1.45 Arial,"DejaVu Sans",sans-serif;max-width:1250px;padding:0 4% 30px;--mint:#63ecc4;--amber:#ffb56a;--line:#2c3544;--dim:#a2b1c4}
+button,select,input,a{color:inherit;background:#1d2633;border:1px solid #394456;border-radius:6px;font:inherit;padding:8px 12px;cursor:pointer;text-decoration:none}
+button:hover,a:hover,button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #82eaff;outline-offset:2px}
+nav,header,.row,.tools,.strip,.tabs{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding:17px 0 14px;margin-bottom:20px}
+h1{font-size:20px;letter-spacing:-.7px;font-weight:650;margin:0}h1 i{display:inline-block;width:17px;height:17px;vertical-align:-1px;border:2px solid var(--mint);box-shadow:4px -4px #387873;margin-right:14px}
+h2{font-size:20px;margin:0 0 12px;letter-spacing:-.4px}small,.muted{color:var(--dim)}small,code,pre,.mono,.tag{font-family:ui-monospace,Consolas,monospace}small,.tag{font-size:12px;letter-spacing:.55px}main{display:grid;grid-template-columns:1.25fr 1fr;gap:24px}
+article,aside,.box{min-width:0}article .row:first-child{margin-bottom:10px}aside,.box{background:#121923;border-radius:12px;border:1px solid var(--line);padding:18px}
+#screen{width:100%;display:block;image-rendering:pixelated;cursor:crosshair;border-radius:9px;outline:1px solid var(--line)}
+#stage{position:relative}#mark{position:absolute;width:4%;height:5.33%;min-height:14px;border:1.5px solid white;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #141c29;pointer-events:none}
+.strip{padding:10px 0;flex-wrap:wrap;font-size:13px}.tools,.tabs{justify-content:flex-start;margin:6px -3px}.tools>* ,.tabs>*{margin:3px}
+.tools button,.tabs button{flex:1;white-space:nowrap;padding:8px;font-size:14px}
+#pilot{touch-action:none;user-select:none}
+.mint,.B{color:var(--mint)}.A,.amber{color:var(--amber)}.hot{color:#ff8c80}
+.tag{display:inline-block;padding:3px 8px;border-radius:5px;background:#202b39}
+#status{font-weight:bold;font-size:14px}#details{min-height:177px}
+#why{border-left:3px solid var(--amber);padding:4px 12px;margin:14px 0 16px;background:#1e2530}
+#why p{margin:6px 0;font-size:14px}#why #result{font-size:23px;font-weight:600;letter-spacing:-.5px}#pixelrow{font-size:14px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}p{margin:8px 0}pre{font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;background:#0b111b;padding:12px;border-radius:6px}
+#go{background:var(--mint);color:#0a241d;font-weight:650;padding:12px;width:100%;border:none}
+#search{margin-top:8px}#search select{max-width:100%;padding:6px}#search button{font-size:14px}
+.box{margin-top:17px}.track{width:100%;height:24px;cursor:pointer;display:block;margin:4px 0}
+#tracks{display:grid;grid-template-columns:125px 1fr;gap:3px 12px;align-items:center;margin:12px 0}
+#tracks button{padding:6px 10px;font-size:14px;text-align:left}
+#scrub{width:100%;padding:0;accent-color:var(--mint)}#diffs{font-size:13px;color:#becbdf}
+summary{cursor:pointer;color:#c5d6ed;padding:8px 0}#listing{max-height:280px;overflow:auto;white-space:pre;font-size:12px}#foot{margin-top:22px;font-size:13px}
+svg{display:block;width:100%}#cone text{font:12px monospace;fill:white}#cone g{cursor:pointer}
+label{font-size:14px}#limit{width:74px}#stop{margin-left:8px}
+@media(max-width:850px){body{padding:0 14px 24px}main{grid-template-columns:1fr;gap:12px}header{margin-bottom:12px}aside,.box{padding:13px}.optional{display:none}.tools button{font-size:13px}#tracks{grid-template-columns:100px 1fr}#details{min-height:0}#pixelrow{font-size:13px}}
+</style></head><body>
+<header><h1><i></i>Glass Machine</h1><small class="optional">GM16.1 &nbsp; / &nbsp; 128 × 96 &nbsp; / &nbsp; 16 BIT</small><button id="lang">简中</button></header>
+<main><article>
+<div class="row"><small id="title"></small><span id="status"></span></div>
+<div id="stage"><canvas id="screen" width="128" height="96" tabindex="0" role="button" aria-label="Inspect pixel"></canvas><div id="mark" hidden></div></div>
+<div class="strip mono"><span id="counter"></span><span id="speed"></span><span id="fuel"></span></div>
+<input type="range" id="scrub" min="0" aria-label="Frame">
+<div class="tools"><button id="back">-1</button><button id="play"></button><button id="next">+1</button><button id="reset"></button><button id="pilot"></button></div>
+<small id="hint"></small>
+</article>
+<aside><div class="row"><h2 id="heading"></h2><small id="latency"></small></div>
+<div class="mono" id="pixelrow"></div>
+<div class="tabs"><button id="src"></button><button id="cpu"></button><button id="logic"></button></div>
+<div id="details" aria-live="polite"></div>
+<div id="why"></div>
+<button id="go"></button><div id="search" aria-live="polite"></div>
+</aside></main>
+<section class="box">
+<div class="row"><strong id="timeline"></strong><small id="legend"></small></div>
+<div id="tracks"><button id="original" class="A"></button><canvas class="track" width="1024" height="26" id="aTrack"></canvas><button class="B" id="fork"></button><canvas class="track" width="1024" height="26" id="bTrack"></canvas></div>
+<div id="diffs" class="mono"></div>
+<div class="tools"><select hidden id="history" aria-label="Previous forks"></select><button id="flip"></button><button id="control"></button><label><span id="threshold"></span> <input required type="number" id="limit" min="0" max="255" value="48"></label><button id="recompile"></button></div>
+<details><summary id="romtitle"></summary><input type="number" id="line" min="1" value="1" aria-label="Source line"><button id="seek"></button><pre id="listing"></pre></details>
+</section>
+<div class="row" id="foot"><small id="note"></small><div class="tools"><a href="micro.html" id="tiny"></a><a download="cargo.gl" id="download"></a></div></div>
+<script id="engine">"use strict";
+const OPS="LI LD ST ADD SUB AND OR XOR SHL SHR CMP BLT BEQ JMP IN FRAME".split(" ");
+const V=0x8000,W=128,H=96,END=V+W*H,WORD=65535;
+const signed=x=>x<<16>>16, bits=x=>(x&WORD).toString(2).padStart(16,'0');
+function encode(op,a=0,b=0,k=0){
+ const n=OPS.indexOf(op);
+ if(n<0||![a,b].every(x=>Number.isInteger(x)&&x>=0&&x<=7)||!Number.isInteger(k)||k < -32768||k>65535)throw Error('bad instruction '+[op,a,b,k]);
+ return [n<<12|a<<9|b<<6,k&WORD];
+}
+function machine(){
+ return {pc:0,r:new Uint16Array(8),m:new Uint16Array(65536),screen:new Uint16Array(W*H),lt:0,eq:0,n:0,frame:0,key:0,seed:1,cursor:0};
+}
+function snap(s){return {...s,r:s.r.slice(),m:s.m.slice(),screen:s.screen.slice()}}
+function step(s,rom,log){
+ const pc=s.pc,i=rom[pc*2],k=rom[pc*2+1];
+ if(k===undefined||i&63)throw Error('trap '+pc);
+ const o=i>>>12,a=i>>9&7,b=i>>6&7,r=s.r,x=r[a],y=r[b],addr=(y+k)&WORD;
+ const e=log?{id:s.n+1,pc,frame:s.frame,op:OPS[o],a,b,x,y,k}:null;
+ let next=pc+1&WORD,store=-1;
+ switch(o){
+ case 0:r[a]=k;break;
+ case 1:r[a]=s.m[addr];break;
+ case 2:s.m[addr]=x;store=addr;break;
+ case 3:r[a]=x+y;break;
+ case 4:r[a]=x-y;break;
+ case 5:r[a]=x&y;break;
+ case 6:r[a]=x|y;break;
+ case 7:r[a]=x^y;break;
+ case 8:r[a]=x<<(y&15);break;
+ case 9:r[a]=x>>>(y&15);break;
+ case 10:s.lt=+(signed(x)<signed(y));s.eq=+(x===y);break;
+ case 11:if(s.lt)next=k;break;
+ case 12:if(s.eq)next=k;break;
+ case 13:next=k;break;
+ case 14:r[a]=s.key;break;
+ case 15:s.screen.set(s.m.subarray(V,END));s.frame++;s.cursor++;break;
+ }
+ s.pc=next;s.n++;
+ if(log){
+  if(o<=9&&o!==2||o===14)e.value=r[a];
+  if(o===1||o===2)e.addr=addr;
+  if(o===2)e.write=x;
+  if(o===14)e.sample=s.cursor;
+  if(o===11||o===12)e.taken=!!(o===11?s.lt:s.eq);
+  e.next=next;e.lt=s.lt;e.eq=s.eq;log(e);
+ }
+ return store;
+}
+function runFrame(s,rom,key,log){
+ let f=s.frame;s.key=key&1;
+ for(let j=0;j<50000;j++){step(s,rom,log);if(s.frame!==f)return}
+ throw Error('50,000 instruction budget exceeded');
+}
+if(!Array.prototype.at)Object.defineProperty(Array.prototype,'at',{value:function(i){return this[i<0?this.length+i:i]}});
+if(!Array.prototype.findLast)Object.defineProperty(Array.prototype,'findLast',{value:function(fn){for(let i=this.length-1;i>=0;i--)if(fn(this[i]))return this[i]}});
+function resetFast(s){Object.assign(s,machine())}
+
+// DAG of bit wires. Each gate has at most two Boolean inputs. Bit zero first.
+function network(){
+ const nodes=[],names={},inputs={};
+ const wire=(op,l=0,r=0)=>nodes.push([op,l,r])-1;
+ const input=(name,size=16)=>inputs[name]=Array.from({length:size},(_,i)=>{let a=wire(0);names[a]=name+'.'+i;return a});
+ const zero=wire(0),one=wire(0);names[zero]='0';names[one]='1';
+ const not=a=>wire(1,a),and=(a,b)=>wire(2,a,b),or=(a,b)=>wire(3,a,b),xor=(a,b)=>wire(4,a,b);
+ const choose=(c,t,f)=>or(and(c,t),and(not(c),f)),mux=(c,t,f)=>t.map((x,i)=>choose(c,x,f[i]));
+ const word=n=>Array.from({length:16},(_,i)=>n>>i&1?one:zero);
+ function add(a,b,c=zero){return a.map((x,i)=>{let v=xor(x,b[i]),d=xor(v,c);c=or(and(x,b[i]),and(v,c));return d})}
+ function decode(arr,n){return arr.map((x,i)=>n>>i&1?x:not(x)).reduce(and)}
+ function shift(a,b,d){let t=a;for(let j=0;j<4;j++)t=mux(b[j],a.map((_,i)=>t[i+d*(1<<j)]??zero),t);return t}
+ const ir=input('IR'),imm=input('K'),pc=input('PC'),lt=input('LT',1)[0],eq=input('EQ',1)[0],key=input('IN'),mem=input('RAM');
+ const regs=Array.from({length:8},(_,i)=>input('R'+i)),phase=input('EXEC',1)[0],fault=input('FAULT',1)[0];
+ const bus0=input('ROM0'),bus1=input('ROM1');
+ const fetch=not(phase),irD=mux(fetch,bus0,ir),kD=mux(fetch,bus1,imm),fetchEnd=nodes.length;
+ const sel=OPS.map((_,i)=>decode(ir.slice(12),i)),ra=ir.slice(9,12),rb=ir.slice(6,9);
+ function readPort(index){
+  let level=regs;
+  for(let j=0;j<3;j++)level=Array.from({length:level.length/2},(_,i)=>mux(index[j],level[2*i+1],level[2*i]));
+  return level[0];
+ }
+ const x=readPort(ra),y=readPort(rb);
+ let less=zero,equal=one;
+ const stages=[];
+ for(let i=0;i<16;i++){
+  let a=x[i],b=y[i];if(i===15){a=not(a);b=not(b)}
+  let same=not(xor(a,b));
+  less=or(and(not(a),b),and(same,less));equal=and(equal,same);stages.push(less);
+ }
+ less=or(less,and(fault,equal));
+ const addr=add(y,imm),take=or(sel[13],or(and(sel[11],lt),and(sel[12],eq)));
+ const next=mux(take,imm,add(pc,word(1)));
+ let out=x;
+ let opts=[imm,mem,null,add(x,y),add(x,y.map(not),one),...[and,or,xor].map(fn=>x.map((z,i)=>fn(z,y[i]))),shift(x,y,-1),shift(x,y,1),null,null,null,null,key];
+ opts.forEach((v,i)=>{if(v)out=mux(sel[i],v,out)});
+ const we=and(phase,sel.filter((_,i)=>opts[i]).reduce(or));
+ const outputs={fetch:[fetch],irD,kD,x,y,addr,next,out,ra,rb,less:[less],equal:[equal],stages,lt:[choose(sel[10],less,lt)],eq:[choose(sel[10],equal,eq)],store:[and(phase,sel[2])],frame:[and(phase,sel[15])],take:[take],write:Array.from({length:8},(_,i)=>and(we,decode(ra,i))),bad:[ir.slice(0,6).reduce(or)]};
+ const v=new Uint8Array(nodes.length);v[one]=1;
+ const ops=Uint8Array.from(nodes,t=>t[0]),l=Uint16Array.from(nodes,t=>t[1]),r=Uint16Array.from(nodes,t=>t[2]);
+ function set(n,x){let p=inputs[n];for(let j=0;j<p.length;j++)v[p[j]]=x>>j&1}
+ function get(p){let a=0;for(let j=p.length-1;j>=0;j--)a=a*2+v[p[j]];return a}
+ function evalRange(start,end){for(let j=start;j<end;j++){
+  let a=v[l[j]],b=v[r[j]],op=ops[j];v[j]=op===1?1-a:op===2?a&b:op===3?a|b:a^b;
+ }}
+ const first=bus1.at(-1)+1,split=addr.at(-1)+1;
+ function cone(w,depth=3){return {wire:w,gate:names[w]||['PIN','NOT','AND','OR','XOR'][ops[w]],v:v[w],children:depth&&ops[w]?(ops[w]===1?[l[w]]:[l[w],r[w]]).map(p=>cone(p,depth-1)):[]}}
+ return {nodes,v,set,get,outputs,inputs,cone,fetch:()=>evalRange(first,fetchEnd),head:()=>evalRange(fetchEnd,split),tail:()=>evalRange(split,nodes.length)};
+}
+const net=network();
+function circuit(s,rom,probe=false,mutate=false){
+ const {set,get,outputs:d}=net,pc=s.pc;
+ if(rom[pc*2+1]===undefined)throw Error('trap '+pc);
+ // All externally visible checkpoints are at FETCH (EXEC=0). IR/K are dead at this boundary.
+ set('EXEC',0);set('IR',0);set('K',0);set('PC',pc);
+ set('ROM0',rom[pc*2]);set('ROM1',rom[pc*2+1]);net.fetch();
+ const ir=get(d.irD),k=get(d.kD),phase=get(d.fetch);
+ if(phase!==1)throw Error('expected execute');
+ set('EXEC',phase);set('IR',ir);set('K',k);set('FAULT',+mutate);
+ set('LT',s.lt);set('EQ',s.eq);set('IN',s.key);
+ for(let i=0;i<8;i++)set('R'+i,s.r[i]);
+ net.fetch();net.head();
+ if(get(d.fetch)!==0)throw Error('expected fetch');
+ const addr=get(d.addr);set('RAM',s.m[addr]);net.tail();
+ if(get(d.bad))throw Error('trap '+pc);
+ const trace=probe?{pc,ir,k,x:get(d.x),y:get(d.y),phase,fetchIR:bits(ir),fetchK:bits(k),before:[s.lt,s.eq],comb:[get(d.less),get(d.equal)],raw:[...net.v]}:null;
+ // Rising commit edge, including RAM enable and one-hot register enables.
+ let store=-1;
+ if(get(d.store)){store=addr;s.m[addr]=get(d.x)}
+ for(let j=0;j<8;j++)if(net.v[d.write[j]])s.r[j]=get(d.out);
+ s.pc=get(d.next);s.lt=get(d.lt);s.eq=get(d.eq);
+
+ if(get(d.frame)){s.screen.set(s.m.subarray(V,END));s.frame++;s.cursor++}
+ s.n++;
+ if(probe)return {...trace,after:[s.lt,s.eq],store};
+ return store;
+}
+// Reset is a dedicated synchronous clear line, sampled between instructions.
+function resetCircuit(s){
+ s.r.fill(0);s.m.fill(0);s.screen.fill(0);
+ s.pc=s.lt=s.eq=s.key=s.n=s.cursor=s.frame=0;s.seed=1;
+}
+
+const mini=[['IN',0],['LI',1,0,1],['CMP',0,1],['BLT',0,0,6],['LI',2,0,6],['JMP',0,0,7],['LI',2,0,4],['ST',2,7,V+48*W+64],['FRAME']];
+function micro(key,x=64,y=48){
+ const rom=mini.flatMap(t=>encode(...t)),s=machine(),g=machine(),log=[];g.key=key;
+ runFrame(s,rom,key,e=>log.push(e));
+ let probe;
+ for(let e of log){let t=circuit(g,rom,true);if(e.op==='CMP')probe=t;if(t.pc!==e.pc||g.pc!==e.next||g.lt!==e.lt||g.eq!==e.eq)throw Error('divergence')}
+ const writer=log.findLast(e=>e.addr===V+x+y*W);
+ return {pixel:s.screen[y*W+x],writer,probe:writer?probe:null,origin:writer?'store':'reset',match:g.screen.every((p,i)=>p===s.screen[i])};
+}
+
+// GL16. One statement per line. R7 is reserved as a zero base by the compiler.
+function assemble(text){
+ const labels=new Map(),rows=[];
+ const fail=(l,msg)=>{throw Error(l+':1 '+msg)};
+ text.split('\n').forEach((line,i)=>{
+  let s=line.split(';')[0].trim();if(!s)return;
+  if(s.endsWith(':')){const label=s.slice(0,-1);if(!/^\w+$/.test(label)||labels.has(label))fail(i+1,'bad label');labels.set(label,rows.length)}
+  else rows.push([i+1,...s.split(/[\s,]+/)]);
+ });
+ if(rows.length>65536)fail(rows.at(-1)[0],'ROM overflow');
+ return new Uint16Array(rows.flatMap(([l,op,a,b,k,...extra])=>{
+  if(extra.length||k===undefined)fail(l,'expected OP rA rB K');
+  try{return encode(op,Number(a.replace(/^r/,'')),Number(b.replace(/^r/,'')),labels.get(k)??Number(k))}
+  catch(e){fail(l,e.message)}
+ }));
+}
+function dis(rom,p){
+ const i=rom[p*2];return OPS[i>>12]+' r'+(i>>9&7)+' r'+(i>>6&7)+' '+rom[p*2+1];
+}
+function compile(source){
+ const lines=source.split('\n'),vars=Object.create(null),functions=new Map(),items=[],map=[],byLine={},scope=[],active=[];
+ let symbols=0,uid=0,count=0,l=0,col=0;
+ function fail(msg,c=col){throw Error(l+':'+c+' '+msg)}
+ function emit(op,a=0,b=0,k=0){
+  items.push([op,'r'+a,'r'+b,k].join(' '));(byLine[l]||(byLine[l]=[])).push(count++);
+  map.push({line:l,col,end:lines[l-1].length+1,control:scope.slice(),calls:active.map(f=>f.line)});
+ }
+ function label(n){items.push(n+':')}
+ function slot(n){if(!Object.prototype.hasOwnProperty.call(vars,n))fail('unknown i16 '+n,lines[l-1].indexOf(n)+1);return vars[n]}
+ const operands={'+':'ADD','-':'SUB','&':'AND','|':'OR','^':'XOR','<<':'SHL','>>':'SHR'};
+ function expr(str,r=0){
+  const tokens=str.match(/<<|>>|\w+|[^\s]/g)||[];
+  let j=0;
+  function atom(t){
+   if(t>6)fail('expression needs too many registers');
+   let a=tokens[j++];
+   if(a==='('){sum(t);if(tokens[j++]!==')')fail('missing )')}
+   else if(a==='key')emit('IN',t);
+   else if(a==='read'&&tokens[j]==='('){j++;sum(t);if(tokens[j++]!==')')fail('missing )');emit('LD',t,t,V)}
+   else if(/^\d+$/.test(a)){if(+a>65535)fail('literal out of range',lines[l-1].indexOf(a)+1);emit('LI',t,0,+a)}
+   else if(a)emit('LD',t,7,slot(a));else fail('missing expression');
+  }
+  function sum(t){atom(t);while(Object.prototype.hasOwnProperty.call(operands,tokens[j])){let op=tokens[j++];atom(t+1);emit(operands[op],t,t+1)}}
+  sum(r);if(j!==tokens.length)fail('unexpected '+tokens[j],lines[l-1].indexOf(tokens[j])+1);
+ }
+ let pos=0;
+ function parse(nested){
+  let block=[];
+  while(pos<lines.length){
+   let s=lines[pos++].split('//')[0].trim();l=pos;col=lines[l-1].indexOf(s)+1;
+   if(!s)continue;
+   if(s==='}'||s==='} else {'){if(!nested)fail('unexpected }');return [block,s]}
+   let node={s,l,col},m;
+   if(s.endsWith('{')){
+    let [body,end]=parse(true);node.body=body;
+    if(end==='} else {'){
+     if(!s.startsWith('if '))fail('unexpected else');
+     let [alt,e]=parse(true);if(e!=='}')fail('bad else');node.alt=alt;
+    }
+    if((m=s.match(/^fn (\w+)\(\) \{$/))){
+     if(nested||functions.has(m[1]))fail('invalid function');functions.set(m[1],body);continue;
+    }
+   }
+   block.push(node);
+  }
+  if(nested)fail('missing }');return [block];
+ }
+ function lower(block){
+  for(const n of block){
+   l=n.l;col=n.col;const s=n.s;let m;
+   if(count>65535)fail('ROM overflow');
+   if((m=s.match(/^(if|while) (.+?) (==|<|>) (.+) \{$/))){
+    const id=uid++,start='test'+id,yes='yes'+id,no='no'+id,end='end'+id;
+    label(start);expr(m[2],0);expr(m[4],1);
+    emit('CMP',m[3]==='>'?1:0,m[3]==='>'?0:1);
+    let branch=count;emit(m[3]==='=='?'BEQ':'BLT',0,0,yes);emit('JMP',0,0,no);
+    label(yes);scope.push(branch);lower(n.body);scope.pop();l=n.l;col=n.col;
+    if(m[1]==='while')emit('JMP',0,0,start);else if(n.alt)emit('JMP',0,0,end);
+    label(no);if(n.alt){scope.push(branch);lower(n.alt);scope.pop()}label(end);
+   }else if((m=s.match(/^(i16 )?([a-zA-Z_]\w*) = (.+)$/))){
+    if(m[1]){
+     if(active.length||scope.length||Object.prototype.hasOwnProperty.call(vars,m[2])||['read','key'].includes(m[2])||symbols>=V)fail('invalid global');
+     vars[m[2]]=symbols++;
+    }
+    expr(m[3]);emit('ST',0,7,slot(m[2]));
+   }else if((m=s.match(/^put (.+), (.+)$/))){expr(m[1]);expr(m[2],1);emit('ST',1,0,V)}
+   else if(s==='frame')emit('FRAME');
+   else if((m=s.match(/^(\w+)\(\)$/))&&functions.has(m[1])){
+    if(active.some(f=>f.name===m[1])||active.length>=16)fail('recursive call');
+    active.push({name:m[1],line:l});lower(functions.get(m[1]));active.pop();
+   }else fail('invalid statement '+s);
+  }
+ }
+ lower(parse(false)[0]);
+ const asm=items.join('\n');return {source,lines,vars,map,byLine,asm,rom:assemble(asm)};
+}
+
+const palette=['#0b1226','#161f38','#2a3654','#475673','#ff514a','#ffad50','#54ecc2','#e9f4ef','#7991af','#a6bdd2','#4667a3','#618bce','#273558','#ffdca0','#ac3144','#7ddcf9'];
+// Authoring helpers generate plain GL16 listings. Nothing here draws to the display.
+function landscape(){
+ let a=new Uint8Array(W*H);
+ function rect(x,y,w,h,c){for(let j=y;j<y+h;j++)a.fill(c,j*W+x,j*W+x+w)}
+ let seed=4931;
+ for(let i=0;i<114;i++){
+  seed=seed*16807%2147483647;let x=seed%128,y=seed%70;
+  if(x>53&&x<75||x>88&&y<26)continue;
+  rect(x,y,1,1,[2,3,8,9][i%4]);
+  if(i%13===0&&x>1&&x<126&&y>1){rect(x-1,y,3,1,3);rect(x,y-1,1,3,3);rect(x,y,1,1,7)}
+ }
+ for(let j=-15;j<=15;j++)for(let i=-15;i<=15;i++){
+  const radius=i*i+j*j;
+  if(radius<=225){
+   const shade=(i-8)**2+(j-3)**2<185;
+   let c=shade?12:radius>192?9:((j+16+Math.floor(i/4))%8<2?11:10);
+   if(shade&&radius>196)c=2;
+   rect(i+25,j+26,1,1,c);
+  }
+ }
+ for(let x=0;x<128;x++){
+  let y=76-Math.floor(16*Math.abs(x-64)/64+3*Math.sin(x/5)+2*Math.sin(x/2));
+  if(x>50&&x<78)y=80;
+  if(y<82)rect(x,y,1,82-y,1);
+  if(y<78)rect(x,y,1,Math.min(2,78-y),2);
+ }
+ rect(0,82,128,14,2);rect(0,82,128,1,8);rect(0,84,128,1,3);
+ for(let i=0;i<45;i++){let x=i*43%120,y=86+i*7%10;rect(x,y,2+i%6,1,i%3?3:1)}
+ rect(41,80,46,4,3);rect(41,80,46,1,6);
+ for(let x=42;x<87;x+=4)rect(x,82,2,1,5);
+ for(let x of [40,87]){rect(x,74,1,9,8);rect(x-1,73,3,2,5);rect(x,73,1,1,7)}
+ // V and F glyphs with unfilled scales.
+ for(let [y,rows] of [[7,['101','101','101','101','010']],[16,['111','100','110','100','100']]]){
+  rows.forEach((row,j)=>[...row].forEach((v,i)=>{if(+v)rect(91+i,y+j,1,1,9)}));
+  rect(96,y+1,24,3,2);
+ }
+ let list=[];
+ for(let i=0;i<a.length;i++)if(a[i])list.push('  put '+i+', '+a[i]);
+ return list.join('\n');
+}
+function sprite(rows,erase=false){
+ let a=[];
+ rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v!=='.')a.push('  put base + '+(y*128+x)+', '+(erase?0:parseInt(v,16)))}));
+ return a.join('\n');
+}
+const ship=['.....77....','....9977...','...78ff77..','...73ff87..','..5577775..','..5d55555..','.983333389.','.8..d5d..8.','77.......77'];
+const debris=['....4............','...454.........4.','....4.....55..44.','..........d......','..4....44.....5..','.....5.454..4....','4......5d5..44...','...44..4d44......','....4.4d5d544.4..','..4..455d554..44.'];
+function scatter(erase){
+ // Three separate trajectories. The VM moves the shards outward on each tick.
+ const result=[];
+ debris.forEach((row,y)=>[...row].forEach((v,x)=>{
+  if(v==='.')return;
+  const drift=x<6?' - spread':x>10?' + spread':'';
+  const lift=y<5?' - (spread << 7)':'';
+  result.push('  put base + '+(y*128+x)+drift+lift+', '+(erase?0:parseInt(v,16)));
+ }));
+ return result.join('\n');
+}
+function level(limit=48){
+ if(!Number.isInteger(limit)||limit<0||limit>255)throw Error('limit 0…255');
+ return `// GL16 • Selene / vertical freight • Q6 pixels
+i16 y = 512
+i16 speed = 23
+i16 fuel = 21
+i16 status = 0
+i16 burn = 0
+i16 i = 0
+i16 base = 0
+i16 age = 0
+i16 spread = 0
+i16 alive = 1
+i16 color = 0
+i16 limit = ${limit}
+scenery()
+while alive == 1 {
+  if status == 0 {
+    if base > 0 {
+      erase()
+      if burn == 1 {
+        clearFlame()
+      }
+    }
+    burn = 0
+    if key == 1 {
+      if fuel > 0 {
+        speed = speed - 6
+        fuel = fuel - 1
+        burn = 1
+      }
+    }
+    speed = speed + 2
+    y = y + speed
+    if y < 384 {
+      y = 384
+      speed = 0
+    }
+    if y < 4864 {
+      base = ((y >> 6) - 5) << 7
+      base = base + 59
+      cargo()
+      if burn == 1 {
+        if base < 8760 {
+          flame()
+        } else {
+          burn = 0
+        }
+      }
+    } else {
+      y = 4864
+      if limit < speed {
+        status = 2
+        while age < 7 {
+          if age > 0 {
+            clearBurst()
+          }
+          spread = age >> 1
+          base = 9016 - (spread << 7)
+          burst()
+          gauges()
+          age = age + 1
+          frame
+        }
+      } else {
+        status = 1
+        base = 9147
+        cargo()
+      }
+    }
+    gauges()
+  }
+  frame
+}
+fn gauges() {
+  i = 0
+  while i < 24 {
+    color = 1
+    if i < fuel {
+      color = 6
+    }
+    put 2400 + i, color
+    color = 1
+    if i < (speed >> 2) {
+      color = 5
+    }
+    put 1248 + i, color
+    i = i + 1
+  }
+}
+fn cargo() {
+${sprite(ship)}
+}
+fn flame() {
+${sprite([...ship.map(()=>''),'....5d5....','.....5.....','.....4.....'])}
+}
+fn erase() {
+${sprite(ship,true)}
+}
+fn clearFlame() {
+${sprite([...ship.map(()=>''),'....5d5....','.....5.....','.....4.....'],true)}
+}
+fn burst() {
+${scatter(false)}
+}
+fn clearBurst() {
+${scatter(true)}
+}
+fn scenery() {
+${landscape()}
+}`;
+}
+const tape=(start=45)=>Array.from({length:160},(_,i)=>+(i>=start&&i<start+21));
+
+function same(a,b){return a.length===b.length&&a.every((x,i)=>x===b[i])}
+function diff(a,b,full=true){
+ for(let n of ['pc','eq','lt','key','frame','seed','cursor','n'])if(a[n]!==b[n])return n;
+ if(!same(a.r,b.r))return 'registers';
+ if(full){if(!same(a.m,b.m))return 'RAM';if(!same(a.screen,b.screen))return 'display'}
+ return null;
+}
+function checked(a,b,rom,probe=false,mutate=false,full=false){
+ const pc=a.pc,w=step(a,rom),result=circuit(b,rom,probe,mutate),u=probe?result.store:result;
+ const fault=w!==u||w>=0&&a.m[w]!==b.m[w]?'store':diff(a,b,full||rom[pc*2]>>>12===15);
+ if(fault)throw Error('retirement '+a.n+' PC '+pc+' '+fault);
+ return result;
+}
+class Run {
+ constructor(p,keys,cap=160,game=true){
+  this.p=p;this.keys=keys.slice();this.checkpoints=[];this.writes=new Map();this.touch=null;this.status=0;
+  const s=machine();
+  for(let f=0;f<cap;f++){
+   if(f%8===0)this.checkpoints.push(snap(s));
+   runFrame(s,p.rom,keys[f]||0,e=>{
+    if(e.op==='ST'&&e.addr>=V&&e.addr<END){
+     let ar=this.writes.get(e.addr);if(!ar)this.writes.set(e.addr,ar=[]);
+     if(ar.at(-1)?.frame===f)ar.pop();ar.push({frame:f,id:e.id});
+    }
+   });
+   if(game&&this.touch===null&&s.m[p.vars.status]){
+    this.touch=f;this.status=s.m[p.vars.status];this.speed=signed(s.m[p.vars.speed]);
+   }
+   if(this.touch!==null&&(this.status===1||f>=this.touch+6))break;
+  }
+  this.length=s.frame;this.end=s;
+ }
+ before(f){
+  if(f<0||f>this.length||!Number.isInteger(f))throw RangeError('frame');
+  if(f===this.length)return snap(this.end);
+  let s=snap(this.checkpoints[Math.floor(f/8)]);
+  while(s.frame<f)runFrame(s,this.p.rom,this.keys[s.frame]||0);
+  return s;
+ }
+ at(f){return this.before(f+1)}
+ writer(f,addr){return this.writes.get(addr)?.findLast(e=>e.frame<=f)}
+ bytes(){return this.checkpoints.reduce((a,s)=>a+s.r.byteLength+s.m.byteLength+s.screen.byteLength,0)}
+}
+// Rebuild the dynamic slice only on demand. Store IDs, not cyclic references.
+function trace(run,f,x,y){
+ if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=W||y<0||y>=H)throw RangeError('pixel');
+ let addr=V+y*W+x,point=run.writer(f,addr),pixel=run.at(f).screen[addr-V];
+ if(!point)return {x,y,f,addr,pixel,origin:'reset',controls:[],events:[]};
+ const p=run.p,regs=new Uint32Array(8),mem=new Uint32Array(65536),branch=new Uint32Array(p.map.length);
+ // Two data edges and nearest enclosing dynamic branch. Its parents recover the full stack.
+ const def0=new Uint32Array(point.id+1),def1=new Uint32Array(point.id+1),parent=new Uint32Array(point.id+1);
+ let flags=0,s=machine();
+ while(s.n<point.id){
+  s.key=run.keys[s.frame]||0;
+  const pc=s.pc,i=p.rom[2*pc],ir=i>>>12,a=i>>9&7,b=i>>6&7,id=s.n+1;
+  const ctl=p.map[pc].control;
+  if(ctl.length)parent[id]=branch[ctl[ctl.length-1]];
+  if(ir===1){def0[id]=regs[b];def1[id]=mem[(s.r[b]+p.rom[2*pc+1])&WORD]}
+  if(ir>=2&&ir<=10){def0[id]=regs[a];def1[id]=regs[b]}
+  if(ir===11||ir===12){def0[id]=flags;branch[pc]=id}
+  if(ir===10)flags=id;
+  if(ir<=9&&ir!==2||ir===14)regs[a]=id;
+  const store=step(s,p.rom);if(store!==-1)mem[store]=id;
+ }
+ const needed=new Uint8Array(point.id+1),events=new Map(),slice=[];needed[point.id]=1;
+ for(let i=point.id;i>0;i--)if(needed[i])needed[def0[i]]=needed[def1[i]]=needed[parent[i]]=1;
+ s=machine();
+ function expand(e){
+  let control=[];
+  for(let i=parent[e.id];i;i=parent[i])control.unshift(i);
+  let entry={e,reads:[def0[e.id],def1[e.id]].filter(Boolean),control,line:p.map[e.pc].line};
+  events.set(e.id,entry);slice.push(entry);
+ }
+ while(s.n<point.id){s.key=run.keys[s.frame]||0;step(s,p.rom,needed[s.n+1]?expand:null)}
+ const record=events.get(point.id);
+ const controls=record.control.map(id=>{let b=events.get(id),c=events.get(b.reads[0]);return {branch:b.e,cmp:c.e,line:b.line,code:p.lines[b.line-1]}});
+ return {x,y,f,addr,pixel,origin:'store',writer:record.e,line:record.line,controls,events:slice};
+}
+function signals(run,target){
+ const p=run.p;
+ let a=run.before(target.frame);a.key=run.keys[target.frame]||0;
+ while(a.n<target.id-13)step(a,p.rom);
+ let b=snap(a),clocks=[];
+ while(a.n<target.id+1){
+  let capture=a.n>=target.id-1;
+  let probe=checked(a,b,p.rom,capture,false,capture);
+  if(capture)clocks.push({...probe,id:a.n,r:[...b.r].map(bits)});
+ }
+ if(clocks[0].pc!==target.pc)throw Error('wrong probe');
+ return clocks;
+}
+function search(p,keys,touch,original){
+ const found=[],tested=[],first=Math.max(0,touch-119);
+ // Include the sample consumed by the impact update.
+ const starts=[],s=machine();
+ for(let i=0;i<=touch;i++){
+  if(i>=first)starts.push(snap(s));
+  if(i<touch)runFrame(s,p.rom,keys[i]||0);
+ }
+ for(let j=touch;j>=first;j--){
+  let a=starts[j-first];
+  for(let f=j;f<160&&!a.m[p.vars.status];f++)runFrame(a,p.rom,(keys[f]||0)^+(f===j));
+  let status=a.m[p.vars.status],sample={index:j,status,speed:signed(a.m[p.vars.speed]),touch:status?a.frame-1:null};
+  tested.push(sample);if(status&&status!==original)found.push(sample);
+ }
+ return {first,last:touch,tested,found};
+}
+function compare(A,B){
+ const res={input:null,state:null,flow:null,display:null};
+ const a=machine(),b=machine();
+ for(let i=0;i<Math.min(A.length,B.length);i++){
+  a.key=A.keys[i]||0;b.key=B.keys[i]||0;
+  if(a.key!==b.key&&res.input===null)res.input=i;
+  // Pair retirements until control diverges. Exclude input latch and code from datapath.
+  while(a.frame===i&&b.frame===i&&res.flow===null){
+   const p=a.pc,q=b.pc,wa=step(a,A.p.rom),wb=step(b,B.p.rom);
+   if(res.state===null&&(!same(a.r,b.r)||a.lt!==b.lt||a.eq!==b.eq||a.pc!==b.pc||wa!==wb||wa>=0&&a.m[wa]!==b.m[wb]))
+    res.state={frame:i,id:a.n,pc:p,other:q};
+   if(a.pc!==b.pc)res.flow={frame:i,id:a.n,pc:p,nextA:a.pc,nextB:b.pc};
+  }
+  if(a.frame===i)runFrame(a,A.p.rom,a.key);
+  if(b.frame===i)runFrame(b,B.p.rom,b.key);
+  if(res.display===null&&!same(a.screen,b.screen))res.display=i;
+  if(res.display!==null&&res.flow!==null&&res.input!==null)break;
+ }
+ if(res.input===null){const k=A.keys.findIndex((x,i)=>x!==B.keys[i]);if(k>=0)res.input=k}
+ return res;
+}
+</script><script>'use strict';
+const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s;
+const workerURL=URL.createObjectURL(new Blob([$('engine').textContent,'\n',"onmessage=({data:d})=>{\n const p=compile(level(d.limit));\n if(d.mode==='search'){postMessage(search(p,d.keys,d.touch,d.status));return}\n const r=new Run(p,d.keys,d.f+1),t=trace(r,d.f,d.x,d.y);\n const table=new Map(t.events.map(a=>[a.e.id,a]));\n const cs=t.controls.map(c=>{\n  const leaves=table.get(c.cmp.id).reads.map(id=>table.get(id).e);\n  return {...c,vars:leaves.map(e=>e.op==='LD'?Object.keys(p.vars).find(n=>p.vars[n]===e.addr):null),clocks:signals(r,c.cmp)};\n });\n const samples=t.events.filter(a=>a.e.op==='IN').map(a=>a.e.sample);\n const data=t.writer?table.get(t.writer.id).reads.map(id=>table.get(id).e):[];\n postMessage({...t,storeProbe:t.writer?signals(r,t.writer)[0]:null,controls:cs,events:undefined,samples,data});\n};\n"],{type:'application/javascript'}));
+const tr=(en,cn)=>zh?cn:en;
+let branches=[];
+let zh=false,A,B,R,f=0,tab=0,T=null,control=0,clock=0,focus=null,mode=45,scan=null,lookup=null,job=null,comparison=null,running=0,live=null,held=false,selected=null,downloadURL,seq=0;
+const rgb=palette.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)));
+const ctx=$('screen').getContext('2d'),image=ctx.createImageData(W,H);
+function labels(){
+ document.documentElement.lang=zh?'zh-CN':'en';
+ const phrases={
+ lang:['简中','English'],title:['SELENE 01  /  LUNAR CARGO','塞勒涅 01  /  月面货运'],heading:['Pixel inspector','像素检查器'],
+ src:['Source','源码'],cpu:['Instruction','写入指令'],logic:['Comparator','比较器'],reset:['Reset','重置'],pilot:['Fly','驾驶'],
+ hint:['Click debris or terrain · Space play · ← → step · Fly then hold ↑ to burn','点碎片或地形 · 空格播放 · ← → 逐帧 · 驾驶后按住 ↑ 推进'],
+ timeline:['Flight recorder','飞行记录'],legend:['Bars = thrust   /   ◆ contact   /   ⚑ first change','色条为推进  /  ◆ 触地  /  ⚑ 首次改变'],
+ original:['A  Original','A  原始'],fork:['B  Modified','B  修改'],flip:['Flip selected input','翻转当前帧输入'],control:mode===45?['No-win control','无解对照']:['Default run','默认案例'],
+ threshold:['Safe limit','安全阈值'],recompile:['Compile & compare','编译并比较'],romtitle:['ROM · source and disassembly','ROM · 源码与反汇编'],seek:['Go to line','定位行'],
+ note:['Live GM16.1 · seed 1 · Q6 speed = 1/64 px per tick · digital logic','实时 GM16.1 · 种子 1 · 速度单位 1/64 像素每帧 · 数字逻辑'],
+ tiny:['Single pixel','单像素'],download:['Save source','保存源码']};
+ for(let [id,p] of Object.entries(phrases))text(id,tr(...p));
+ $('screen').setAttribute('aria-label',tr('Inspect pixel. Use WASD and Enter','检查像素。WASD 移动，回车确认'));
+ $('scrub').setAttribute('aria-label',tr('Frame','帧'));
+ $('line').setAttribute('aria-label',tr('Source line','源码行'));
+}
+function game(p,keys,cap=160){const r=new Run(p,keys,cap);r.limit=r.end.m[p.vars.limit];return r}
+function stop(){clearInterval(running);running=0}
+function cancelTrace(){if(lookup)lookup.terminate();lookup=null;seq++;T=null;selected=null;text('latency','');$('mark').hidden=true}
+function draw(s){
+ for(let i=0;i<s.screen.length;i++){
+  let c=rgb[s.screen[i]&15];image.data[4*i]=c[0];image.data[4*i+1]=c[1];image.data[4*i+2]=c[2];image.data[4*i+3]=255;
+ }
+ ctx.putImageData(image,0,0);
+ const v=R.p.vars,k=s.m[v.status];
+ text('status',k===2?tr('✕  CRASH','✕  坠毁'):k===1?tr('✓  LANDED','✓  着陆'):tr('IN FLIGHT','飞行中'));
+ $('status').className=k===2?'hot':'mint';
+ $('history').setAttribute('aria-label',tr('Previous forks','历史分叉'));
+ text('counter',(live?'B':R===A?'A':'B')+'  /  F'+String(f).padStart(3,'0'));
+ text('speed',tr('Speed ','速度 ')+signed(s.m[v.speed])+' Q6');
+ text('fuel',tr('Fuel ','燃料 ')+s.m[v.fuel]+'/21');
+ text('play',running?tr('Pause','暂停'):tr('Play','播放'));text('pilot',live?tr('Burn ↑','推进 ↑'):tr('Fly','驾驶'));
+ $('scrub').max=live?159:R.length-1;$('scrub').value=f;
+}
+function track(id,r,color){
+ let c=$(id).getContext('2d'),count=Math.max(A.length,B?.length||0),unit=1024/count;
+ c.fillStyle='#222d3e';c.fillRect(0,0,1024,26);
+ if(!r)return;
+ for(let i=0;i<r.length;i++){
+  c.fillStyle=r.keys[i]?color:'#3f4f66';c.fillRect(i*unit,r.keys[i]?4:12,unit-1,r.keys[i]?18:3);
+ }
+ if(comparison?.input!=null){c.fillStyle='#fff';c.fillRect(comparison.input*unit,0,3,26);c.fillRect(comparison.input*unit,0,13,5)}
+ if(r.touch!=null){c.fillStyle='#fff';let x=(r.touch+.5)*unit;c.beginPath();c.moveTo(x-8,13);c.lineTo(x,3);c.lineTo(x+8,13);c.lineTo(x,23);c.closePath();c.fill();c.strokeStyle='#0b1325';c.lineWidth=2;c.stroke()}
+ if(R===r){c.strokeStyle='white';c.lineWidth=2;c.strokeRect(f*unit+1,1,unit-2,24)}
+}
+function timeline(){
+ track('aTrack',A,'#ffb56a');track('bTrack',B,'#63ecc4');
+ $('fork').disabled=!B;
+ for(let [i,r] of [['original',A],['fork',B]])$(i).setAttribute('aria-pressed',String(R===r));
+ let z=comparison,no=tr('none','无'),fmt=v=>v==null?no:'F'+v;
+ text('diffs',z?[tr('Input ','输入 ')+fmt(z.input),tr('CPU ','状态 ')+(z.state?'#'+z.state.id+' · F'+z.state.frame:no),tr('Flow ','分支 ')+(z.flow?'#'+z.flow.id+' · F'+z.flow.frame:no),tr('Screen ','画面 ')+fmt(z.display)].join('   /   '):tr('Flip one thrust sample to create track B.','翻转一次推进输入，生成轨道 B。'));
+}
+function listing(line=1){
+ const p=R.p,start=Math.max(1,Math.min(line||1,p.lines.length)-2);
+ $('line').max=p.lines.length;$('line').value=line;
+ const out=[];
+ for(let l=start;l<Math.min(start+32,p.lines.length+1);l++){
+  out.push((l===line?'▶ ':'  ')+l+'  '+p.lines[l-1]);
+  for(let pc of p.byLine[l]||[])out.push('    '+pc+'   '+dis(p.rom,pc));
+ }
+ text('listing',out.join('\n'));$('listing').scrollTop=0;
+}
+function present(){
+ draw(live?live.s:R.at(f));timeline();inspector();showSearch();
+}
+function switchRun(r,i=r.length-1){
+ stop();live=null;cancelTrace();R=r;f=Math.min(r.length-1,Math.max(0,i));
+ $('limit').value=r.limit;
+ if(downloadURL)URL.revokeObjectURL(downloadURL);
+ $('download').href=downloadURL=URL.createObjectURL(new Blob([r.p.source],{type:'text/plain'}));listing();
+ present();
+}
+function change(keys,limit=A.limit,cap=160){
+ const p=A.limit===limit?A.p:compile(level(limit));B=game(p,keys,cap);comparison=compare(A,B);
+ branches.push({keys:keys.slice(),limit,cap});
+ $('history').add(new Option('B'+branches.length+' · '+(comparison.input==null?'ROM':'F'+comparison.input)+' · '+B.speed+' Q6',branches.length-1));
+ $('history').value=branches.length-1;$('history').hidden=branches.length<2;switchRun(B);
+}
+$('history').onchange=()=>{
+ const {keys,limit,cap}=branches[+$('history').value];
+ B=game(compile(level(limit)),keys,cap);comparison=compare(A,B);switchRun(B);
+};
+function reset(){
+ branches=[];$('history').textContent='';$('history').hidden=true;
+ if(job)job.terminate();job=null;scan=null;comparison=null;B=null;tab=0;
+ A=game(compile(level()),tape(mode));labels();switchRun(A);
+ const i=A.end.screen.indexOf(4);if(i>=0)inspect(i%W,i>>7);
+}
+function mark(x,y){
+ selected=[x,y];$('mark').hidden=false;$('mark').style.left=(x+.5)*100/W+'%';$('mark').style.top=(y+.5)*100/H+'%';
+}
+function inspect(x,y){
+ if(live)finishLive();
+ stop();cancelTrace();mark(x,y);tab=0;clock=0;focus=null;draw(R.at(f));
+ const n=seq,start=performance.now();
+ lookup=new Worker(workerURL);inspector();
+ lookup.onmessage=e=>{
+  if(n!==seq)return;
+  lookup.terminate();lookup=null;T=e.data;
+  const j=T.controls.findIndex(c=>c.vars.includes('limit')&&c.vars.includes('speed'));control=j<0?Math.max(0,T.controls.length-1):j;
+  text('latency',Math.round(performance.now()-start)+' ms');listing(T.line||1);inspector();
+ };
+ lookup.onerror=e=>{text('details',e.message);lookup.terminate();lookup=null};
+ lookup.postMessage({mode:'trace',x,y,f,limit:R.limit,keys:R.keys});
+}
+function cone(probe){
+ net.v.set(probe.raw);const root=focus??(tab===1?net.outputs.store[0]:net.outputs.stages[15]),svg=$('cone');
+ let edges='',nodes='';
+ function visit(w,d,k){
+  let n=net.cone(w,1),x=42+(2-d)*132,y=84/(2**d)*(2*k+1);
+  nodes+='<g role="button" tabindex="0" aria-label="wire '+w+'" data-w="'+w+'"><rect x="'+(x-40)+'" y="'+(y-15)+'" width="80" height="30" rx="5" fill="'+(n.v?'#166653':'#29364b')+'"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle">'+n.gate+' '+n.v+'</text></g>';
+  if(d<2)n.children.forEach((child,j)=>{
+   let yy=visit(child.wire,d+1,2*k+j);
+   edges+='<path d="M'+(x-92)+' '+yy+' H'+(x-64)+' V'+y+' H'+(x-40)+'" fill="none" stroke="'+(child.v?'#63ecc4':'#8191ad')+'" stroke-width="2"/>';
+  });
+  return y;
+ }
+ visit(root,0,0);svg.innerHTML=edges+nodes;
+ svg.querySelectorAll('g').forEach(g=>{g.onclick=()=>{focus=+g.dataset.w;inspector()};g.onkeydown=e=>{if(e.key==='Enter')g.onclick()}});
+}
+function inspector(){
+ $('details').textContent='';$('why').textContent='';
+ ['src','cpu','logic'].forEach((s,i)=>{$(s).setAttribute('aria-pressed',String(i===tab));$(s).disabled=!T||!T.writer||i===2&&!T.controls.length});
+ if(!T){
+  text('pixelrow',lookup?tr('Replaying…','正在重放…'):tr('Select any pixel','任选一个像素'));
+  if(R===B&&R.status&&f>=R.touch&&!lookup){
+    const flips=R.keys.reduce((a,k,i)=>a+Number(k!==A.keys[i]),0);
+    const msg=document.createElement('strong');
+    msg.textContent=tr('Verified by replay · ','重放核实 · ')+'A '+A.speed+' → B '+R.speed+' Q6';
+    $('why').append(msg);
+    const description=document.createElement('p');
+    description.textContent=flips+tr(' changed sample(s) · limit ',' 个输入改动 · 阈值 ')+A.limit+' → '+R.limit;
+    $('why').append(description);
+    const which=comparison.input==null?tr('Same inputs · new ROM','输入不变 · 新 ROM'):tr('First changed input · F','首次输入变动 · F')+comparison.input;
+    text('details',which+' · '+tr('Impact ','触地 ')+R.speed+' Q6 · '+tr('Limit ','阈值 ')+R.limit+' Q6. '+tr('Select the cargo or switch to A.','可点货舱或切回 A。'));return;
+  }
+  text('details',tr('Select a red fragment to inspect the crash. Try the moon for a different origin.','点红色碎片查看坠毁原因，点月球查看另一种来源。'));return;
+ }
+ text('pixelrow','('+T.x+', '+T.y+')   VRAM 0x'+T.addr.toString(16).toUpperCase()+' → '+T.pixel+'   / F'+T.f);
+ if(!T.writer){text('details',tr('Reset value · no store before this frame.','复位值 · 在本帧提交前从未写入。'));return}
+ let w=T.writer,c=T.controls[control],p=R.p;
+ function el(tag,str,parent='details'){let n=document.createElement(tag);n.textContent=str;$(parent).append(n);return n}
+ el('p',tr('Last write ','最后写入 ')+'#'+w.id+'  ·  PC '+w.pc+'  ·  F'+w.frame).className='mono amber';
+ if(tab===0){
+  el('pre','L'+T.line+'  '+p.lines[T.line-1].trim()+'\n'+dis(p.rom,w.pc));
+  el('p',tr('Stored value from ','数值来自 ')+T.data.filter(e=>e.a===w.a).map(e=>'#'+e.id+' '+e.op+' → '+e.value).join(' '));
+  el('small',tr('Input samples in dependency graph · ','依赖图中的输入数 · ')+new Set(T.samples).size);
+ }else if(tab===1){
+  el('pre','L'+T.line+'  '+p.lines[T.line-1].trim()+'\n'+[w.pc-2,w.pc-1,w.pc,w.pc+1].filter(i=>i>=0&&i<p.map.length).map(i=>(i===w.pc?'▶ ':'  ')+i+' '+dis(p.rom,i)).join('\n')+'\nR'+w.a+' = '+w.x+'    R'+w.b+' = '+w.y+'    K = '+w.k);
+  el('small',tr('STORE ENABLE · line ','存储写使能 · 行 ')+T.line);
+  let g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.id='cone';g.setAttribute('viewBox','0 0 348 168');$('details').append(g);cone(T.storeProbe);
+ }else if(c){
+  let q=c.clocks[clock];
+  const btn=el('button','#'+q.id+'  '+dis(p.rom,q.pc)+'  ⇄');btn.id='clock';btn.onclick=()=>{clock^=1;focus=null;inspector()};
+  el('pre','A '+bits(q.x)+'  '+signed(q.x)+'\nB '+bits(q.y)+'  '+signed(q.y)+'\nLT '+q.before[0]+' → '+q.after[0]+'   EQ '+q.before[1]+' → '+q.after[1]+'   ALU < '+q.comb[0]);
+  let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id='cone';svg.setAttribute('viewBox','0 0 348 168');$('details').append(svg);cone(q);
+  const regs=el('details','');const summary=document.createElement('summary');summary.textContent=tr('Register bits after commit','写回后的寄存器位');regs.append(summary);
+  const code=document.createElement('pre');code.textContent=q.r.map((v,i)=>'R'+i+' '+v).join('\n');regs.append(code);
+  let b=el('button',tr('LT root · select a gate to expand','LT 根节点 · 点门展开'));b.onclick=()=>{focus=null;inspector()};listing(c.line);
+ }
+ if(!c){el('p',tr('Unconditional store. No controlling branch.','无条件写入，没有控制分支。'),'why');return}
+ el('small',tr('CONTROL DEPENDENCY','控制依赖'),'why');
+ let select=el('select','','why');select.style.width='100%';select.setAttribute('aria-label',tr('Branch','分支'));
+ T.controls.forEach((v,i)=>select.add(new Option('L'+v.line+'  '+v.code.trim(),i)));select.value=control;
+ select.onchange=()=>{control=+select.value;focus=null;clock=0;inspector()};
+ const symbol=c.branch.op==='BEQ'?'=':'<';
+ el('p',signed(c.cmp.x)+' '+symbol+' '+signed(c.cmp.y)+'  →  '+(c.branch.taken?tr('true','真'):tr('false','假')),'why').id='result';
+ if(c.vars.includes('limit')&&c.vars.includes('speed'))el('p',tr('Impact speed '+signed(c.cmp.y)+' Q6 · safe at '+signed(c.cmp.x)+' Q6 or below','触地速度 '+signed(c.cmp.y)+' Q6 · 不超过 '+signed(c.cmp.x)+' Q6 可着陆'),'why');
+ el('p','#'+c.cmp.id+' CMP  →  #'+c.branch.id+' '+c.branch.op,'why').className='mono';
+}
+function showSearch(){
+ $('search').textContent='';text('go',job?tr('Cancel search','取消搜索'):tr('What if I fired earlier?  ↗','如果早一点点火呢？  ↗'));
+ if(!scan)return;
+ const line=document.createElement('p');$('search').append(line);
+ line.textContent='A  ·  F'+scan.first+'–'+scan.last+'  ·  '+scan.found.length+'/'+scan.tested.length+tr(' changed',' 改变结局');
+ if(!scan.found.length){line.textContent+=tr('. Every single flip still crashes. Lowest impact ', '。每次单独翻转依然坠毁，最低触地速度 ')+Math.min(...scan.tested.map(a=>a.speed))+' Q6';return}
+ let sel=document.createElement('select');sel.id='choices';sel.setAttribute('aria-label',tr('Changed outcomes','改变结局的候选'));
+ for(let v of scan.found)sel.add(new Option('F'+v.index+'  '+A.keys[v.index]+' → '+(A.keys[v.index]^1)+'   ·   '+v.speed+' Q6',v.index));
+ if(comparison?.input!=null&&scan.found.some(v=>v.index===comparison.input))sel.value=comparison.input;
+ let apply=document.createElement('button');apply.id='apply';apply.textContent=tr('Replay B','重放 B');apply.onclick=()=>{let k=A.keys.slice();k[+sel.value]^=1;change(k)};
+ $('search').append(sel,apply);
+}
+$('go').onclick=()=>{
+ if(job){job.terminate();job=null;showSearch();return}
+ if(live)finishLive();stop();job=new Worker(workerURL);showSearch();
+ job.onmessage=e=>{scan=e.data;job.terminate();job=null;showSearch();if(scan.found.length)$('apply').click()};
+ job.onerror=e=>{job.terminate();job=null;showSearch();text('search',e.message)};
+ job.postMessage({mode:'search',limit:A.limit,keys:A.keys,touch:A.touch,status:A.status});
+};
+$('screen').onclick=e=>{
+ let b=$('screen').getBoundingClientRect();inspect(Math.max(0,Math.min(127,Math.floor((e.clientX-b.left)*128/b.width))),Math.max(0,Math.min(95,Math.floor((e.clientY-b.top)*96/b.height))));
+};
+$('lang').onclick=()=>{zh=!zh;labels();present()};
+$('reset').onclick=()=>{mode=45;reset()};
+$('control').onclick=()=>{mode=mode===45?110:45;reset()};
+$('original').onclick=()=>switchRun(A);$('fork').onclick=()=>{if(B)switchRun(B)};
+$('flip').onclick=()=>{if(live)finishLive();let k=R.keys.slice();k[f]^=1;change(k,R.limit)};
+$('recompile').onclick=()=>{if($('limit').reportValidity())change(A.keys.slice(),+$('limit').value)};
+$('seek').onclick=()=>listing(Math.max(1,Math.floor(+$('line').value)));
+for(let [i,id] of ['src','cpu','logic'].entries())$(id).onclick=()=>{tab=i;focus=null;inspector();listing(tab===2?T.controls[control].line:T.line)};
+for(let [id,fn] of [['aTrack',()=>A],['bTrack',()=>B]])$(id).onclick=e=>{
+ const r=fn();if(!r)return;const b=$(id).getBoundingClientRect();switchRun(r,Math.floor((e.clientX-b.left)/b.width*Math.max(A.length,B?.length||0)));
+};
+function move(to){if(live)finishLive();stop();cancelTrace();f=Math.min(R.length-1,Math.max(0,to));present()}
+$('scrub').oninput=()=>move(+$('scrub').value);$('back').onclick=()=>move(f-1);$('next').onclick=()=>move(f+1);
+function finishLive(){
+ if(!live)return;stop();let {keys,s}=live;live=null;change(keys,A.limit,Math.max(1,s.frame));
+}
+let playback=null;
+function tick(){
+ if(!running)return;
+ if(live){
+  let {s,keys}=live;f=s.frame;keys[f]=+held;runFrame(s,R.p.rom,keys[f]);draw(s);
+  if(s.m[R.p.vars.status]||s.frame>=160)finishLive();
+ }else{
+  if(f<R.length-1){f++;runFrame(playback,R.p.rom,R.keys[f]||0)}
+  if(f>=R.length-1)stop();
+  draw(playback);timeline();
+ }
+}
+$('play').onclick=()=>{
+ if(live){finishLive();return}
+ if(running){stop();draw(R.at(f));return}
+ cancelTrace();if(f===R.length-1)f=0;playback=R.at(f);running=setInterval(tick,1000/30);present();
+};
+$('pilot').onpointerdown=e=>{if(live){held=true;e.target.setPointerCapture(e.pointerId)}};
+$('pilot').onpointerup=$('pilot').onpointercancel=()=>{held=false};
+$('pilot').onclick=()=>{if(live)return;switchRun(A,0);live={s:machine(),keys:Array(160).fill(0)};running=setInterval(tick,1000/30);tick()};
+window.addEventListener('keydown',e=>{
+ if(/INPUT|SELECT/.test(e.target.tagName))return;
+ if(e.key==='ArrowUp'){held=true;e.preventDefault()}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(f+(e.key==='ArrowRight'?1:-1))}
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}
+ if(e.target===$('screen')){
+  let [x,y]=selected||[64,48];
+  if('wasd'.includes(e.key))mark(Math.min(127,Math.max(0,x+(e.key==='d')-(e.key==='a'))),Math.min(95,Math.max(0,y+(e.key==='s')-(e.key==='w'))));
+  if(e.key==='Enter')inspect(x,y);
+ }
+});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowUp')held=false});window.addEventListener('blur',()=>held=false);
+reset();
+</script>
+</body></html>

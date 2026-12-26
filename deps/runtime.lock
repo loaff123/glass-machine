@@ -1,7 +1,0 @@
-runtime=node@24.24.0
-npmDependencies=[]
-build=python@3.12.16
-# Optional local browser verification as tested, not a runtime requirement
-PyQt5=5.15.11
-QtWebEngine=5.15.2
-Slicer-Qt-libraries=5.12.4
