@@ -1,4 +1,7 @@
 # Glass Machine • Selene 01
+
+[Play Glass Machine · 在线体验](https://loaff123.github.io/glass-machine/)
+
 **English** · Run `python3 build.py`, then open dist/glass-machine/index.html directly. The preview ZIP also has index.html at its root. No server, account, network fetch, graphics accelerator or package install is needed. Use a current browser with Canvas, Blob workers and JavaScript enabled. For a subpath test, run the local server below, then open http://127.0.0.1:8080/glass-machine/ . Stop it with Ctrl+C.
 
 **30 seconds.** Click a red shard, choose Instruction and Comparator, then touch a gate or the clock label. The threshold of 48 is below the measured impact speed of 49. Choose “What if I fired earlier?” to search all one-key changes on A and replay the nearest successful edit. Switch back with A Original. Click the moon to see a different store. Use Play, Space, arrow keys or the scrubber. Focus the canvas and use WASD then Enter to inspect a pixel. Fly starts a fresh flight, ↑ or hold Burn for thrust. Pause during live flight seals its partial log. Reset clears fork history. A later run on the same page can choose earlier B logs from the history menu. Search always refers to A. A single edit is evaluated by replay, independent of the dependency slice.
