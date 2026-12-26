@@ -1,0 +1,10 @@
+const base=compile(level()),a=new Run(base,tape());
+const idx=a.end.screen.indexOf(4);
+console.log('result',a.touch,a.length,a.speed,idx);
+console.time('trace');const t=trace(a,a.length-1,idx%128,idx>>7);
+console.timeEnd('trace');console.log(t.controls.map(z=>z.code),t.events.length);
+const c=t.controls.find(z=>z.code.includes('limit'));
+console.log(c,signals(a,c.cmp).map(z=>[z.pc,z.after]));
+console.time('search');const found=search(base,a.keys,a.touch,a.status);console.timeEnd('search');
+console.log(found.found.length,found.found[0]);
+const kt=tape();kt[found.found[0].index]^=1;const b=new Run(base,kt);console.log(compare(a,b));

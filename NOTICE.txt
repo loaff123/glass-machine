@@ -1,0 +1,3 @@
+Original game, pixel designs, source and test cases. All rights reserved.
+No third-party software, media, fonts or assets are distributed with this project.
+See README.md for separately installed test dependencies.

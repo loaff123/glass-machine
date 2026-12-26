@@ -1,0 +1,80 @@
+{
+  "romWords": 29566,
+  "threshold": [
+    2,
+    1
+  ],
+  "rolls": 128,
+  "samples": 160,
+  "case": [
+    57,
+    64
+  ],
+  "branch": {
+    "branch": {
+      "id": 100587,
+      "pc": 13674,
+      "frame": 60,
+      "op": "BLT",
+      "a": 0,
+      "b": 0,
+      "x": 48,
+      "y": 48,
+      "k": 13676,
+      "taken": true,
+      "next": 13676,
+      "lt": 1,
+      "eq": 0
+    },
+    "cmp": {
+      "id": 100586,
+      "pc": 13673,
+      "frame": 60,
+      "op": "CMP",
+      "a": 0,
+      "b": 1,
+      "x": 48,
+      "y": 49,
+      "k": 0,
+      "next": 13674,
+      "lt": 1,
+      "eq": 0
+    },
+    "line": 50,
+    "code": "      if limit < speed {"
+  },
+  "customSpeed": 79,
+  "cmp": {
+    "input": 44,
+    "state": {
+      "frame": 44,
+      "id": 76635,
+      "pc": 13326,
+      "other": 13326
+    },
+    "flow": {
+      "frame": 44,
+      "id": 76638,
+      "pc": 13329,
+      "nextA": 13330,
+      "nextB": 13331
+    },
+    "display": 44
+  },
+  "checkedCandidates": 61,
+  "changed": 45,
+  "failedControl": 56,
+  "snapshotArrayBytes": 1400976,
+  "searchMs": 88.85852,
+  "traceMs": [
+    16.840658000000076,
+    10.248019000000113,
+    8.135247000000163,
+    8.519745999999941,
+    8.599042000000054,
+    8.753941999999824,
+    8.678651000000173
+  ],
+  "medianMs": 8.678651000000173,
+  "cpuFps": 37327.17639200916
+}

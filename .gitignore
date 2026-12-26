@@ -1,0 +1,7 @@
+__pycache__/
+dist/
+experiments/*.log
+experiments/*.png
+experiments/*-quick.json
+experiments/current-shard*
+experiments/case/

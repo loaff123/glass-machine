@@ -1,0 +1,39 @@
+{
+  "gateInstructionsPerSec": 125172,
+  "seed": 337139,
+  "legal": 1000000,
+  "counts": {
+    "LI": 66042,
+    "LD": 65675,
+    "ST": 67346,
+    "ADD": 66860,
+    "SUB": 66756,
+    "AND": 66547,
+    "OR": 66058,
+    "XOR": 66009,
+    "SHL": 66745,
+    "SHR": 66069,
+    "CMP": 66970,
+    "BLT": 67007,
+    "BEQ": 66493,
+    "JMP": 66561,
+    "IN": 66880,
+    "FRAME": 1982
+  },
+  "branch": {
+    "BLT": [
+      45297,
+      26830
+    ],
+    "BEQ": [
+      45147,
+      21649
+    ]
+  },
+  "gameCount": 111602,
+  "fullChecks": 3417,
+  "mutated": "retirement 1 PC 0 lt",
+  "nodes": 3132,
+  "elapsed": 11541.741531,
+  "checkedInstructionsPerSec": 86642
+}

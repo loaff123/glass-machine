@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><meta name="version" content="GM16.1.1"><title>Glass Machine · Selene 01</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#0c1016;color:#edf1f6;font:15px/1.45 Arial,"DejaVu Sans",sans-serif;max-width:1250px;padding:0 4% 30px;--mint:#63ecc4;--amber:#ffb56a;--line:#2c3544;--dim:#a2b1c4}
+button,select,input,a{color:inherit;background:#1d2633;border:1px solid #394456;border-radius:6px;font:inherit;padding:8px 12px;cursor:pointer;text-decoration:none}
+button:hover,a:hover,button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #82eaff;outline-offset:2px}
+nav,header,.row,.tools,.strip,.tabs{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding:17px 0 14px;margin-bottom:20px}
+h1{font-size:20px;letter-spacing:-.7px;font-weight:650;margin:0}h1 i{display:inline-block;width:17px;height:17px;vertical-align:-1px;border:2px solid var(--mint);box-shadow:4px -4px #387873;margin-right:14px}
+h2{font-size:20px;margin:0 0 12px;letter-spacing:-.4px}small,.muted{color:var(--dim)}small,code,pre,.mono,.tag{font-family:ui-monospace,Consolas,monospace}small,.tag{font-size:12px;letter-spacing:.55px}main{display:grid;grid-template-columns:1.25fr 1fr;gap:24px}
+article,aside,.box{min-width:0}article .row:first-child{margin-bottom:10px}aside,.box{background:#121923;border-radius:12px;border:1px solid var(--line);padding:18px}
+#screen{width:100%;display:block;image-rendering:pixelated;cursor:crosshair;border-radius:9px;outline:1px solid var(--line)}
+#stage{position:relative}#mark{position:absolute;width:4%;height:5.33%;min-height:14px;border:1.5px solid white;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #141c29;pointer-events:none}
+.strip{padding:10px 0;flex-wrap:wrap;font-size:13px}.tools,.tabs{justify-content:flex-start;margin:6px -3px}.tools>* ,.tabs>*{margin:3px}
+.tools button,.tabs button{flex:1;white-space:nowrap;padding:8px;font-size:14px}
+#pilot{touch-action:none;user-select:none}
+.mint,.B{color:var(--mint)}.A,.amber{color:var(--amber)}.hot{color:#ff8c80}
+.tag{display:inline-block;padding:3px 8px;border-radius:5px;background:#202b39}
+#status{font-weight:bold;font-size:14px}#details{min-height:177px}
+#why{border-left:3px solid var(--amber);padding:4px 12px;margin:14px 0 16px;background:#1e2530}
+#why p{margin:6px 0;font-size:14px}#why #result{font-size:23px;font-weight:600;letter-spacing:-.5px}#pixelrow{font-size:14px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}p{margin:8px 0}pre{font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;background:#0b111b;padding:12px;border-radius:6px}
+#go{background:var(--mint);color:#0a241d;font-weight:650;padding:12px;width:100%;border:none}
+#search{margin-top:8px}#search select{max-width:100%;padding:6px}#search button{font-size:14px}
+.box{margin-top:17px}.track{width:100%;height:24px;cursor:pointer;display:block;margin:4px 0}
+#tracks{display:grid;grid-template-columns:125px 1fr;gap:3px 12px;align-items:center;margin:12px 0}
+#tracks button{padding:6px 10px;font-size:14px;text-align:left}
+#scrub{width:100%;padding:0;accent-color:var(--mint)}#diffs{font-size:13px;color:#becbdf}
+summary{cursor:pointer;color:#c5d6ed;padding:8px 0}#listing{max-height:280px;overflow:auto;white-space:pre;font-size:12px}#foot{margin-top:22px;font-size:13px}
+svg{display:block;width:100%}#cone text{font:12px monospace;fill:white}#cone g{cursor:pointer}
+label{font-size:14px}#limit{width:74px}#stop{margin-left:8px}
+@media(max-width:850px){body{padding:0 14px 24px}main{grid-template-columns:1fr;gap:12px}header{margin-bottom:12px}aside,.box{padding:13px}.optional{display:none}.tools button{font-size:13px}#tracks{grid-template-columns:100px 1fr}#details{min-height:0}#pixelrow{font-size:13px}}
+</style></head><body>
+<header><h1><i></i>Glass Machine</h1><small class="optional">GM16.1 &nbsp; / &nbsp; 128 × 96 &nbsp; / &nbsp; 16 BIT</small><button id="lang">简中</button></header>
+<main><article>
+<div class="row"><small id="title"></small><span id="status"></span></div>
+<div id="stage"><canvas id="screen" width="128" height="96" tabindex="0" role="button" aria-label="Inspect pixel"></canvas><div id="mark" hidden></div></div>
+<div class="strip mono"><span id="counter"></span><span id="speed"></span><span id="fuel"></span></div>
+<input type="range" id="scrub" min="0" aria-label="Frame">
+<div class="tools"><button id="back">-1</button><button id="play"></button><button id="next">+1</button><button id="reset"></button><button id="pilot"></button></div>
+<small id="hint"></small>
+</article>
+<aside><div class="row"><h2 id="heading"></h2><small id="latency"></small></div>
+<div class="mono" id="pixelrow"></div>
+<div class="tabs"><button id="src"></button><button id="cpu"></button><button id="logic"></button></div>
+<div id="details" aria-live="polite"></div>
+<div id="why"></div>
+<button id="go"></button><div id="search" aria-live="polite"></div>
+</aside></main>
+<section class="box">
+<div class="row"><strong id="timeline"></strong><small id="legend"></small></div>
+<div id="tracks"><button id="original" class="A"></button><canvas class="track" width="1024" height="26" id="aTrack"></canvas><button class="B" id="fork"></button><canvas class="track" width="1024" height="26" id="bTrack"></canvas></div>
+<div id="diffs" class="mono"></div>
+<div class="tools"><select hidden id="history" aria-label="Previous forks"></select><button id="flip"></button><button id="control"></button><label><span id="threshold"></span> <input required type="number" id="limit" min="0" max="255" value="48"></label><button id="recompile"></button></div>
+<details><summary id="romtitle"></summary><input type="number" id="line" min="1" value="1" aria-label="Source line"><button id="seek"></button><pre id="listing"></pre></details>
+</section>
+<div class="row" id="foot"><small id="note"></small><div class="tools"><a href="micro.html" id="tiny"></a><a download="cargo.gl" id="download"></a></div></div>
+<script id="engine">/*CORE*/</script><script>/*UI*/</script>
+</body></html>
